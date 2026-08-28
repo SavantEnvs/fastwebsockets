@@ -1,0 +1,27 @@
+# Additive KAT (known-answer-test) probe crate for the Mayhem integration.
+# Lives under mayhem/kat/ and is NEVER part of upstream. It depends on the
+# UNMODIFIED fastwebsockets crate at the repo root, unmasks / parses a few fixed
+# RFC 6455 frames, and prints their exact decoded values so mayhem/test.sh can
+# assert computed values through a dynamically-linked binary (the behavioral
+# oracle, SPEC §6.3). The standalone [workspace] table keeps this crate out of
+# any upstream workspace resolution so the upstream manifest is never touched.
+[package]
+name = "fastwebsockets-mayhem-kat"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[[bin]]
+name = "kat-probe"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1", default-features = false, features = ["io-util"] }
+futures = "0.3"
+
+[dependencies.fastwebsockets]
+path = "../.."
+
+# Keep this crate out of any upstream workspace resolution.
+[workspace]
+members = ["."]

@@ -1,0 +1,13 @@
+# fastwebsockets in-process libFuzzer target `parse_frame_fragment` (upstream fuzz/
+# crate). Same stream setup as parse_frame but reads through FragmentCollector,
+# exercising continuation-frame reassembly and cross-fragment UTF-8 validation.
+project: savantenvs/fastwebsockets
+target: parse_frame_fragment
+
+cmds:
+  - cmd: /mayhem/parse_frame_fragment
+    libfuzzer: true
+
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/parse_frame_fragment/testsuite

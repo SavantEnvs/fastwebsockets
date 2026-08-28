@@ -1,0 +1,14 @@
+# fastwebsockets in-process libFuzzer target `parse_frame` (upstream fuzz/ crate).
+# Fuzzes the RFC 6455 frame parser: the input bytes are served as a WebSocket
+# server-side stream and one frame is read (header parse, extended lengths,
+# masking, control-frame validation, UTF-8 close-reason checks).
+project: savantenvs/fastwebsockets
+target: parse_frame
+
+cmds:
+  - cmd: /mayhem/parse_frame
+    libfuzzer: true
+
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/parse_frame/testsuite

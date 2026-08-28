@@ -1,0 +1,58 @@
+# Additive cargo-fuzz crate for the Mayhem integration. Lives under mayhem/fuzz/ and
+# is NEVER part of upstream. It reuses upstream's UNMODIFIED harness sources
+# (fuzz/fuzz_targets/*.rs, referenced by path) against the unmodified fastwebsockets
+# crate at the repo root, exposing the SAME three target names as upstream's own
+# fuzz/ crate: parse_frame, parse_frame_fragment, unmask.
+#
+# WHY this additive crate instead of building upstream fuzz/ directly: upstream's
+# committed fuzz/Cargo.lock pins zerocopy 0.8.52 (pulled transitively via
+# rand -> rand_chacha -> ppv-lite86), which fails on the pinned fleet nightly
+# (nightly-2025-06-01) with E0658 `stdarch_x86_avx512`. We must not edit upstream's
+# lockfile, so this crate carries its OWN committed Cargo.lock with zerocopy pinned
+# down to 0.8.26 (`cargo update -p zerocopy --precise 0.8.26`), keeping the mayhem
+# branch a purely-additive diff.
+#
+# The standalone [workspace] table keeps this crate out of any upstream workspace
+# resolution, so the upstream manifest is never touched and cargo-fuzz writes its
+# binaries under mayhem/fuzz/target/.
+[package]
+name = "fastwebsockets-mayhem-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+tokio = { version = "1.0", features = ["full"] }
+futures = "0.3.27"
+
+[dependencies.fastwebsockets]
+path = "../.."
+
+# Keep this crate out of any upstream workspace resolution.
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "parse_frame"
+path = "../../fuzz/fuzz_targets/parse_frame.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "parse_frame_fragment"
+path = "../../fuzz/fuzz_targets/parse_frame_fragment.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "unmask"
+path = "../../fuzz/fuzz_targets/unmask.rs"
+test = false
+doc = false

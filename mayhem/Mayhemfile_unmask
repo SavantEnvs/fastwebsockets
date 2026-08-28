@@ -1,0 +1,13 @@
+# fastwebsockets in-process libFuzzer target `unmask` (upstream fuzz/ crate).
+# Fuzzes the public payload unmasking routine (XOR with a fixed 4-byte key) over
+# arbitrary-length buffers — alignment/tail handling of the vectorized path.
+project: savantenvs/fastwebsockets
+target: unmask
+
+cmds:
+  - cmd: /mayhem/unmask
+    libfuzzer: true
+
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/unmask/testsuite
